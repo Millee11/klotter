@@ -43,3 +43,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
 Det kompilerar, kör självtestet och lägger installern i `dist`.
+
+## Licens
+
+[MIT](LICENSE)
