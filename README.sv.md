@@ -6,6 +6,10 @@ Rita ovanpå vad som helst på skärmen i Windows. Litet, gratis och utan konto.
 
 ![Exempel på streck, former, överstrykning och text](skarmbild.png)
 
+## Verktygsfältet och menyn
+
+![Klotters verktygsfält med pennan vald, och menyn under de tre prickarna](toolbar.png)
+
 ## Installera
 
 Ladda ner `Klotter-Setup.exe` från [senaste versionen](../../releases/latest) och kör den. Inga administratörsrättigheter behövs.

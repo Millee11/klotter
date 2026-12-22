@@ -6,6 +6,10 @@ Draw on top of anything on your screen in Windows. Small, free and no account. P
 
 ![Strokes, shapes, highlighter and text](skarmbild.png)
 
+## The toolbar and its menu
+
+![The Klotter toolbar with the pen selected, and the menu under the three dots](toolbar.png)
+
 ## Install
 
 Download `Klotter-Setup.exe` from the [latest release](../../releases/latest) and run it. No administrator rights needed.
