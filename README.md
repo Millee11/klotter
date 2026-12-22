@@ -1,40 +1,44 @@
+**English** | [Svenska](README.sv.md)
+
 # Klotter
 
-Rita ovanpå vad som helst på skärmen i Windows. Litet, gratis och utan konto. Ren C++/Win32 som sover helt när inget händer.
+Draw on top of anything on your screen in Windows. Small, free and no account. Plain C++/Win32 that sleeps completely when nothing happens.
 
-![Exempel på streck, former, överstrykning och text](skarmbild.png)
+![Strokes, shapes, highlighter and text](skarmbild.png)
 
-## Installera
+## Install
 
-Ladda ner `Klotter-Setup.exe` från [senaste versionen](../../releases/latest) och kör den. Inga administratörsrättigheter behövs.
-Klotter hamnar i Startmenyn och avinstalleras som vanligt under Inställningar → Appar.
+Download `Klotter-Setup.exe` from the [latest release](../../releases/latest) and run it. No administrator rights needed.
+Klotter shows up in the Start menu and is uninstalled as usual under Settings → Apps.
 
-Filen är inte signerad, så Windows SmartScreen kan varna. Välj *Mer information* → *Kör ändå* om du litar på den.
+The app is in English. Choose Swedish in the installer, or later under **…** → *Language (språk)*.
 
-## Kortkommandon
+The file is not signed, so Windows SmartScreen may warn. Choose *More info* → *Run anyway* if you trust it.
 
-Alla kan ändras under **…** längst ner i verktygsfältet.
+## Hotkeys
 
-| Tangenter | Gör |
+All of them can be changed under **…** at the bottom of the toolbar.
+
+| Keys | Action |
 |---|---|
-| Ctrl+Skift+1 | Visa/dölj bläck |
-| Ctrl+Skift+2 | Muspekare (klick går igenom bläcket) |
-| Ctrl+Skift+3 / 4 / 5 | Penna / överstrykning / sudd |
-| Ctrl+Skift+6 / 8 / 7 | Ångra / gör om / rensa |
-| Ctrl+Skift+L / A / R / E / T | Linje / pil / rektangel / ellips / text |
-| Ctrl+Skift+W / B | Whiteboard / blackboard |
-| Ctrl+Skift+F | Tonande bläck |
-| Ctrl+Skift+PrtSc | Skärmbild (dra ett område, klicka för hela skärmen) |
-| Ctrl+Skift+0 | Visa/dölj verktygsfältet |
-| Ctrl+Skift+9 | Förra färgen |
-| Alt+Skift+1–6 | Snabbfärger |
+| Ctrl+Shift+1 | Show/hide ink |
+| Ctrl+Shift+2 | Mouse pointer (clicks go through the ink) |
+| Ctrl+Shift+3 / 4 / 5 | Pen / highlighter / eraser |
+| Ctrl+Shift+6 / 8 / 7 | Undo / redo / clear all |
+| Ctrl+Shift+L / A / R / E / T | Line / arrow / rectangle / ellipse / text |
+| Ctrl+Shift+W / B | Whiteboard / blackboard |
+| Ctrl+Shift+F | Fading ink |
+| Ctrl+Shift+PrtSc | Screenshot (drag an area, click for the full screen) |
+| Ctrl+Shift+0 | Show/hide toolbar |
+| Ctrl+Shift+9 | Previous color |
+| Alt+Shift+1–6 | Quick colors |
 
-## Begränsningar
+## Limitations
 
-- Syns inte över spel i exklusiv helskärm. Använd fönsterläge utan ram.
-- En penna eller ett finger åt gången. Penntryck och touch är inte testade på riktig hårdvara.
+- Not visible over games in exclusive fullscreen. Use borderless windowed mode.
+- One pen or finger at a time. Pen pressure and touch have not been tested on real hardware.
 
-## Bygga själv
+## Build it yourself
 
 ```powershell
 winget install MartinStorsjo.LLVM-MinGW.UCRT
@@ -42,8 +46,8 @@ winget install JRSoftware.InnoSetup
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-Det kompilerar, kör självtestet och lägger installern i `dist`.
+This compiles, runs the self-test and puts the installer in `dist`.
 
-## Licens
+## License
 
 [MIT](LICENSE)

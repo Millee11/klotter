@@ -32,18 +32,20 @@ enum { INK, CURSOR, PEN, HIGH, ERASE, LINE, ARROW, RECTT, ELLIPSE, TEXTT, SHOT, 
        PICK = COLEND, MENU, NCMD };
 #define CS(k) MAKEWORD(k, HOTKEYF_CONTROL | HOTKEYF_SHIFT)
 #define AS(k) MAKEWORD(k, HOTKEYF_ALT | HOTKEYF_SHIFT)
-struct Cmd { const wchar_t* name; WORD hot; };
+bool swedish = false;
+const wchar_t* tr(const wchar_t* en, const wchar_t* sv) { return swedish ? sv : en; }
+struct Cmd { const wchar_t *en, *sv; WORD hot; const wchar_t* name() const { return tr(en, sv); } };
 const Cmd cmds[NCMD] = {
-    {L"Visa/dölj bläck", CS('1')}, {L"Muspekare", CS('2')}, {L"Penna", CS('3')}, {L"Överstrykning", CS('4')},
-    {L"Sudd", CS('5')}, {L"Linje", CS('L')}, {L"Pil", CS('A')}, {L"Rektangel", CS('R')}, {L"Ellips", CS('E')},
-    {L"Text", CS('T')}, {L"Skärmbild (dra område, klick = hel skärm)", CS(VK_SNAPSHOT)}, {L"Ångra", CS('6')},
-    {L"Gör om", CS('8')}, {L"Rensa allt", CS('7')}, {L"Större", CS(VK_OEM_6)}, {L"Mindre", CS(VK_OEM_4)},
-    {L"Tonande bläck", CS('F')}, {L"Whiteboard", CS('W')}, {L"Blackboard", CS('B')}, {L"Markera muspekaren", 0},
-    {L"Förra färgen", CS('9')}, {L"Visa/dölj verktygsfält", CS('0')},
-    {L"Färg 1", AS('1')}, {L"Färg 2", AS('2')}, {L"Färg 3", AS('3')}, {L"Färg 4", AS('4')}, {L"Färg 5", AS('5')},
-    {L"Färg 6", AS('6')}, {L"Färg 7", 0}, {L"Färg 8", 0}, {L"Färg 9", 0}, {L"Färg 10", 0}, {L"Färg 11", 0},
-    {L"Färg 12", 0}, {L"Färg 13", 0}, {L"Färg 14", 0}, {L"Färg 15", 0}, {L"Färg 16", 0},
-    {L"Egen färg", 0}, {L"Meny", 0}};
+    {L"Show/hide ink", L"Visa/dölj bläck", CS('1')}, {L"Mouse pointer", L"Muspekare", CS('2')}, {L"Pen", L"Penna", CS('3')}, {L"Highlighter", L"Överstrykning", CS('4')},
+    {L"Eraser", L"Sudd", CS('5')}, {L"Line", L"Linje", CS('L')}, {L"Arrow", L"Pil", CS('A')}, {L"Rectangle", L"Rektangel", CS('R')}, {L"Ellipse", L"Ellips", CS('E')},
+    {L"Text", L"Text", CS('T')}, {L"Screenshot (drag an area, click = full screen)", L"Skärmbild (dra område, klick = hel skärm)", CS(VK_SNAPSHOT)}, {L"Undo", L"Ångra", CS('6')},
+    {L"Redo", L"Gör om", CS('8')}, {L"Clear all", L"Rensa allt", CS('7')}, {L"Larger", L"Större", CS(VK_OEM_6)}, {L"Smaller", L"Mindre", CS(VK_OEM_4)},
+    {L"Fading ink", L"Tonande bläck", CS('F')}, {L"Whiteboard", L"Whiteboard", CS('W')}, {L"Blackboard", L"Blackboard", CS('B')}, {L"Highlight pointer", L"Markera muspekaren", 0},
+    {L"Previous color", L"Förra färgen", CS('9')}, {L"Show/hide toolbar", L"Visa/dölj verktygsfält", CS('0')},
+    {L"Color 1", L"Färg 1", AS('1')}, {L"Color 2", L"Färg 2", AS('2')}, {L"Color 3", L"Färg 3", AS('3')}, {L"Color 4", L"Färg 4", AS('4')}, {L"Color 5", L"Färg 5", AS('5')},
+    {L"Color 6", L"Färg 6", AS('6')}, {L"Color 7", L"Färg 7", 0}, {L"Color 8", L"Färg 8", 0}, {L"Color 9", L"Färg 9", 0}, {L"Color 10", L"Färg 10", 0}, {L"Color 11", L"Färg 11", 0},
+    {L"Color 12", L"Färg 12", 0}, {L"Color 13", L"Färg 13", 0}, {L"Color 14", L"Färg 14", 0}, {L"Color 15", L"Färg 15", 0}, {L"Color 16", L"Färg 16", 0},
+    {L"Custom color", L"Egen färg", 0}, {L"Menu", L"Meny", 0}};
 
 // ---------------------------------------------------------------- bildytor och rasterisering
 struct P { float x, y, w; };  // w = tryck, 0..1
@@ -431,7 +433,7 @@ void screenshot(RECT r) {
     DeleteDC(dc); ReleaseDC(nullptr, sdc);
     if (barOn) ShowWindow(bar, SW_SHOWNOACTIVATE);
     cmd(shotReturn);
-    if (!ok) MessageBoxW(bar, (saveFile ? L"Skärmbilden kunde inte sparas i:\n" + shotDir : L"Skärmbilden kunde inte kopieras, urklipp är upptaget.").c_str(), L"Klotter", MB_ICONWARNING);
+    if (!ok) MessageBoxW(bar, (saveFile ? tr(L"The screenshot could not be saved in:\n", L"Skärmbilden kunde inte sparas i:\n") + shotDir : tr(L"The screenshot could not be copied, the clipboard is busy.", L"Skärmbilden kunde inte kopieras, urklipp är upptaget.")).c_str(), L"Klotter", MB_ICONWARNING);
 }
 
 // ---------------------------------------------------------------- verktyg och kommandon
@@ -529,7 +531,7 @@ void puts(const wchar_t* k, const std::wstring& v) { WritePrivateProfileStringW(
 void puti(const wchar_t* k, long long v) { puts(k, std::to_wstring(v)); }
 std::wstring key(const wchar_t* k, int i) { return k + std::to_wstring(i); }
 struct Opt { const wchar_t* k; bool* v; } opts[] = {{L"egenStorlek", &ownSize}, {L"hjulStorlek", &wheelSize}, {L"pekarmarkering", &haloOn},
-    {L"kortkommandon", &hotOn}, {L"sparaFil", &saveFile}, {L"minnsBlack", &remember}};
+    {L"kortkommandon", &hotOn}, {L"sparaFil", &saveFile}, {L"minnsBlack", &remember}, {L"svenska", &swedish}};
 
 template <class T> void wr(FILE* f, const T& v) { fwrite(&v, sizeof v, 1, f); }
 template <class T> bool rd(FILE* f, T& v) { return fread(&v, sizeof v, 1, f) == 1; }
@@ -581,7 +583,7 @@ void load() {
 std::wstring hotName(WORD h) {
     if (!h) return L"";
     std::wstring s; BYTE m = HIBYTE(h), v = LOBYTE(h);
-    if (m & HOTKEYF_CONTROL) s += L"Ctrl+"; if (m & HOTKEYF_ALT) s += L"Alt+"; if (m & HOTKEYF_SHIFT) s += L"Skift+";
+    if (m & HOTKEYF_CONTROL) s += L"Ctrl+"; if (m & HOTKEYF_ALT) s += L"Alt+"; if (m & HOTKEYF_SHIFT) s += tr(L"Shift+", L"Skift+");
     if (v == VK_SNAPSHOT) return s + L"PrtSc";
     wchar_t n[64] = L""; GetKeyNameTextW(MapVirtualKeyW(v, MAPVK_VK_TO_VSC) << 16 | (m & HOTKEYF_EXT ? 1 << 24 : 0), n, 64); return s + n;
 }
@@ -600,20 +602,20 @@ INT_PTR CALLBACK hotDlg(HWND d, UINT m, WPARAM w, LPARAM) {
     auto px = [&](int v) { return MulDiv(v, s, 96); };
     const int rows = (NHOT + 1) / 2;
     if (m == WM_INITDIALOG) {
-        SetWindowTextW(d, L"Klotter – kortkommandon");
+        SetWindowTextW(d, tr(L"Klotter – hotkeys", L"Klotter – kortkommandon"));
         font = CreateFontW(-px(12), 0, 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Segoe UI");
         auto mk = [&](const wchar_t* cls, const wchar_t* t, DWORD st, int x, int y, int cx, int cy, int id) {
             HWND h = CreateWindowExW(0, cls, t, WS_CHILD | WS_VISIBLE | st, px(x), px(y), px(cx), px(cy), d, (HMENU)(INT_PTR)id, inst, nullptr);
             SendMessageW(h, WM_SETFONT, (WPARAM)font, 0); return h; };
         for (int i = 0; i < NHOT; i++) {
-            int x = 14 + (i / rows) * 330, y = 14 + (i % rows) * 28; std::wstring n = cmds[i].name; if (i == SHOT) n = L"Skärmbild";
-            mk(L"STATIC", ((hotFail[i] ? L"⚠ upptagen: " : L"") + n).c_str(), 0, x, y + 3, 165, 20, -1);
+            int x = 14 + (i / rows) * 330, y = 14 + (i % rows) * 28; std::wstring n = cmds[i].name(); if (i == SHOT) n = tr(L"Screenshot", L"Skärmbild");
+            mk(L"STATIC", ((hotFail[i] ? tr(L"⚠ in use: ", L"⚠ upptagen: ") : L"") + n).c_str(), 0, x, y + 3, 165, 20, -1);
             SendMessageW(mk(HOTKEY_CLASSW, L"", WS_BORDER | WS_TABSTOP, x + 168, y, 140, 22, 100 + i), HKM_SETHOTKEY, hot[i], 0);
         }
         int y = 26 + rows * 28;
-        mk(L"STATIC", L"Klicka i ett fält och tryck kombinationen. Backsteg tar bort den.", 0, 14, y + 5, 360, 20, -1);
-        mk(L"BUTTON", L"Standard", WS_TABSTOP, 388, y, 85, 26, 99); mk(L"BUTTON", L"Avbryt", WS_TABSTOP, 479, y, 85, 26, IDCANCEL);
-        mk(L"BUTTON", L"Spara", WS_TABSTOP | BS_DEFPUSHBUTTON, 570, y, 85, 26, IDOK);
+        mk(L"STATIC", tr(L"Click a field and press the keys. Backspace clears it.", L"Klicka i ett fält och tryck kombinationen. Backsteg tar bort den."), 0, 14, y + 5, 360, 20, -1);
+        mk(L"BUTTON", tr(L"Defaults", L"Standard"), WS_TABSTOP, 388, y, 85, 26, 99); mk(L"BUTTON", tr(L"Cancel", L"Avbryt"), WS_TABSTOP, 479, y, 85, 26, IDCANCEL);
+        mk(L"BUTTON", tr(L"Save", L"Spara"), WS_TABSTOP | BS_DEFPUSHBUTTON, 570, y, 85, 26, IDOK);
         RECT r{0, 0, px(669), px(y + 40)}; AdjustWindowRectExForDpi(&r, GetWindowLongW(d, GWL_STYLE), FALSE, GetWindowLongW(d, GWL_EXSTYLE), s);
         MONITORINFO mi{sizeof mi}; GetMonitorInfoW(MonitorFromWindow(bar, MONITOR_DEFAULTTONEAREST), &mi); RECT a = mi.rcWork; int cx = r.right - r.left, cy = r.bottom - r.top;
         SetWindowPos(d, nullptr, (a.left + a.right - cx) / 2, (a.top + a.bottom - cy) / 2, cx, cy, SWP_NOZORDER); SetForegroundWindow(d); return TRUE;
@@ -627,9 +629,9 @@ INT_PTR CALLBACK hotDlg(HWND d, UINT m, WPARAM w, LPARAM) {
         for (int i = 0; i < NHOT; i++) {
             n[i] = (WORD)SendDlgItemMessageW(d, 100 + i, HKM_GETHOTKEY, 0, 0); BYTE v = LOBYTE(n[i]);
             const wchar_t* err = nullptr;
-            if (v && !(HIBYTE(n[i]) & (HOTKEYF_CONTROL | HOTKEYF_ALT)) && !(v >= VK_F1 && v <= VK_F24) && v != VK_SNAPSHOT) err = L"behöver Ctrl eller Alt, annars går tangenten inte att använda i andra program.";
-            for (int k = 0; k < i && v; k++) if (n[k] == n[i]) err = L"har samma kombination som ett annat kommando.";
-            if (err) { MessageBoxW(d, (std::wstring(cmds[i].name) + L" " + err).c_str(), L"Klotter", MB_ICONWARNING); SetFocus(GetDlgItem(d, 100 + i)); return TRUE; }
+            if (v && !(HIBYTE(n[i]) & (HOTKEYF_CONTROL | HOTKEYF_ALT)) && !(v >= VK_F1 && v <= VK_F24) && v != VK_SNAPSHOT) err = tr(L"needs Ctrl or Alt, otherwise the key stops working in other programs.", L"behöver Ctrl eller Alt, annars går tangenten inte att använda i andra program.");
+            for (int k = 0; k < i && v; k++) if (n[k] == n[i]) err = tr(L"uses the same keys as another command.", L"har samma kombination som ett annat kommando.");
+            if (err) { MessageBoxW(d, (std::wstring(cmds[i].name()) + L" " + err).c_str(), L"Klotter", MB_ICONWARNING); SetFocus(GetDlgItem(d, 100 + i)); return TRUE; }
         }
         std::copy(n, n + NHOT, hot); EndDialog(d, 1);
     }
@@ -638,8 +640,8 @@ INT_PTR CALLBACK hotDlg(HWND d, UINT m, WPARAM w, LPARAM) {
 void editHotkeys() {
     struct { DLGTEMPLATE t; WORD z[3]; } t{{WS_POPUP | WS_CAPTION | WS_SYSMENU, WS_EX_TOPMOST, 0, 0, 0, 100, 100}, {0, 0, 0}};
     dropHotkeys(); modal = true; DialogBoxIndirectParamW(inst, &t.t, bar, hotDlg, 0); modal = false; applyHotkeys(); save();
-    std::wstring bad; for (int i = 0; i < NHOT; i++) if (hotFail[i]) bad += std::wstring(L"\n") + hotName(hot[i]) + L"  –  " + cmds[i].name;
-    if (!bad.empty()) MessageBoxW(bar, (L"De här används redan av ett annat program:\n" + bad).c_str(), L"Klotter", MB_ICONINFORMATION);
+    std::wstring bad; for (int i = 0; i < NHOT; i++) if (hotFail[i]) bad += std::wstring(L"\n") + hotName(hot[i]) + L"  –  " + cmds[i].name();
+    if (!bad.empty()) MessageBoxW(bar, (tr(L"These are already used by another program:\n", L"De här används redan av ett annat program:\n") + bad).c_str(), L"Klotter", MB_ICONINFORMATION);
 }
 
 // ---------------------------------------------------------------- meny
@@ -651,26 +653,27 @@ void toggleAutostart() {
     RegSetKeyValueW(HKEY_CURRENT_USER, RUN, L"Klotter", REG_SZ, v.c_str(), (DWORD)(v.size() + 1) * 2);
 }
 void showMenu() {
-    enum { FA = 1, SC = 10, OP = 40, HK = 60, DIR, AUTO, QUIT };
-    HMENU m = CreatePopupMenu(), f = CreatePopupMenu(), b = CreatePopupMenu(); auto ck = [](bool v) { return v ? MF_CHECKED : 0u; };
-    const wchar_t* fn[] = {L"Av", L"Kort (1 s)", L"Mellan (3 s)", L"Lång (7 s)"}; for (int i = 0; i < 4; i++) AppendMenuW(f, ck(fadeMode == i), FA + i, fn[i]);
-    int n = min(20, (int)monitors().size()); AppendMenuW(b, ck(boardScreen < 0 || boardScreen >= n), SC, L"Alla skärmar");
-    for (int i = 0; i < n; i++) AppendMenuW(b, ck(boardScreen == i), SC + 1 + i, key(L"Skärm ", i + 1).c_str());
-    AppendMenuW(m, MF_POPUP, (UINT_PTR)f, L"Tonande bläck"); AppendMenuW(m, MF_POPUP, (UINT_PTR)b, L"Tavla visas på"); AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(m, ck(ownSize), OP, L"Varje verktyg minns sin storlek"); AppendMenuW(m, ck(wheelSize), OP + 1, L"Mushjulet ändrar storlek");
-    AppendMenuW(m, ck(remember), OP + 5, L"Kom ihåg bläcket till nästa start"); AppendMenuW(m, ck(autostart()), AUTO, L"Starta med Windows"); AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(m, ck(saveFile), OP + 4, L"Spara skärmbilder som fil"); AppendMenuW(m, 0, DIR, L"Mapp för skärmbilder…"); AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(m, ck(hotOn), OP + 3, L"Kortkommandon på"); AppendMenuW(m, 0, HK, L"Ändra kortkommandon…"); AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(m, 0, QUIT, L"Avsluta Klotter");
+    enum { FA = 1, SC = 10, OP = 40, HK = 60, DIR, AUTO, QUIT, LANG };
+    HMENU m = CreatePopupMenu(), f = CreatePopupMenu(), b = CreatePopupMenu(), g = CreatePopupMenu(); auto ck = [](bool v) { return v ? MF_CHECKED : 0u; };
+    const wchar_t* fn[] = {tr(L"Off", L"Av"), tr(L"Short (1 s)", L"Kort (1 s)"), tr(L"Medium (3 s)", L"Mellan (3 s)"), tr(L"Long (7 s)", L"Lång (7 s)")}; for (int i = 0; i < 4; i++) AppendMenuW(f, ck(fadeMode == i), FA + i, fn[i]);
+    int n = min(20, (int)monitors().size()); AppendMenuW(b, ck(boardScreen < 0 || boardScreen >= n), SC, tr(L"All screens", L"Alla skärmar"));
+    for (int i = 0; i < n; i++) AppendMenuW(b, ck(boardScreen == i), SC + 1 + i, key(tr(L"Screen ", L"Skärm "), i + 1).c_str());
+    AppendMenuW(m, MF_POPUP, (UINT_PTR)f, cmds[FADE].name()); AppendMenuW(m, MF_POPUP, (UINT_PTR)b, tr(L"Show board on", L"Tavla visas på")); AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(m, ck(ownSize), OP, tr(L"Each tool remembers its size", L"Varje verktyg minns sin storlek")); AppendMenuW(m, ck(wheelSize), OP + 1, tr(L"Mouse wheel changes size", L"Mushjulet ändrar storlek"));
+    AppendMenuW(m, ck(remember), OP + 5, tr(L"Remember ink until next start", L"Kom ihåg bläcket till nästa start")); AppendMenuW(m, ck(autostart()), AUTO, tr(L"Start with Windows", L"Starta med Windows")); AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(m, ck(saveFile), OP + 4, tr(L"Save screenshots as files", L"Spara skärmbilder som fil")); AppendMenuW(m, 0, DIR, tr(L"Screenshot folder…", L"Mapp för skärmbilder…")); AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(m, ck(hotOn), OP + 3, tr(L"Hotkeys on", L"Kortkommandon på")); AppendMenuW(m, 0, HK, tr(L"Change hotkeys…", L"Ändra kortkommandon…")); AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(g, ck(!swedish), LANG, L"English"); AppendMenuW(g, ck(swedish), LANG + 1, L"Svenska"); AppendMenuW(m, MF_POPUP, (UINT_PTR)g, tr(L"Language (språk)", L"Språk (language)"));
+    AppendMenuW(m, 0, QUIT, tr(L"Quit Klotter", L"Avsluta Klotter"));
     HWND fg = GetForegroundWindow(); POINT p; GetCursorPos(&p); SetForegroundWindow(bar); modal = true;
     int c = TrackPopupMenu(m, TPM_RETURNCMD | TPM_RIGHTBUTTON, p.x, p.y, 0, bar, nullptr); modal = false; DestroyMenu(m); PostMessageW(bar, WM_NULL, 0, 0);
     if (fg && c != HK && c != DIR) SetForegroundWindow(fg);
     if (c >= FA && c < FA + 4) { fadeMode = c - FA; if (fadeMode) lastFade = fadeMode; }
     else if (c >= SC && c < SC + 21) { boardScreen = c - SC - 1; if (board) render(scr); }
     else if (c >= OP && c < OP + 6) { bool& v = *opts[c - OP].v; v = !v; if (c == OP + 3) applyHotkeys(); }
-    else if (c == HK) editHotkeys(); else if (c == AUTO) toggleAutostart();
+    else if (c == HK) editHotkeys(); else if (c == AUTO) toggleAutostart(); else if (c >= LANG) swedish = c > LANG;
     else if (c == DIR) {
-        BROWSEINFOW bi{}; bi.hwndOwner = bar; bi.lpszTitle = L"Välj mapp för skärmbilder"; bi.ulFlags = BIF_NEWDIALOGSTYLE | BIF_RETURNONLYFSDIRS;
+        BROWSEINFOW bi{}; bi.hwndOwner = bar; bi.lpszTitle = tr(L"Choose a folder for screenshots", L"Välj mapp för skärmbilder"); bi.ulFlags = BIF_NEWDIALOGSTYLE | BIF_RETURNONLYFSDIRS;
         modal = true; if (PIDLIST_ABSOLUTE id = SHBrowseForFolderW(&bi)) { wchar_t s[MAX_PATH]; if (SHGetPathFromIDListW(id, s)) shotDir = s; CoTaskMemFree(id); } modal = false;
     } else if (c == QUIT) { DestroyWindow(bar); return; }
     if (c) save();
@@ -778,9 +781,9 @@ LRESULT CALLBACK barProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     case WM_SHOWBAR: showBar(true); return 0;
     case WM_TRAY: if (LOWORD(l) == WM_LBUTTONUP) cmd(BAR); else if (LOWORD(l) == WM_RBUTTONUP) cmd(MENU); return 0;
     case WM_NOTIFY: if (((NMHDR*)l)->code == TTN_GETDISPINFOW) {
-        static std::wstring s; int c = (int)((NMHDR*)l)->idFrom; if (c < 0 || c >= NCMD) return 0; s = cmds[c].name;
-        if (c >= COL0 && c < COLEND) s += L" (högerklicka för att byta)";
-        if (c < NHOT && hot[c] && hotOn) s += L"   " + hotName(hot[c]) + (hotFail[c] ? L" – upptagen av annat program" : L"");
+        static std::wstring s; int c = (int)((NMHDR*)l)->idFrom; if (c < 0 || c >= NCMD) return 0; s = cmds[c].name();
+        if (c >= COL0 && c < COLEND) s += tr(L" (right-click to change)", L" (högerklicka för att byta)");
+        if (c < NHOT && hot[c] && hotOn) s += L"   " + hotName(hot[c]) + (hotFail[c] ? tr(L" – used by another program", L" – upptagen av annat program") : L"");
         ((NMTTDISPINFOW*)l)->lpszText = s.data(); return 0; } break;
     case WM_CLOSE: if (!modal) showBar(false); return 0;
     case WM_ENDSESSION: if (w) quit(); return 0;
@@ -852,10 +855,10 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR args, int) {
     auto cls = [&](const wchar_t* n, WNDPROC p, bool black) { WNDCLASSW c{}; c.lpfnWndProc = p; c.hInstance = hi; c.lpszClassName = n; c.hCursor = LoadCursorW(nullptr, IDC_ARROW); c.hbrBackground = black ? (HBRUSH)GetStockObject(BLACK_BRUSH) : nullptr; RegisterClassW(&c); };
     cls(L"KlotterInk", inkProc, false); cls(L"KlotterInput", inputProc, true); cls(L"KlotterBar", barProc, false);
     const DWORD ex = WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
-    ink = CreateWindowExW(ex | WS_EX_LAYERED | WS_EX_TRANSPARENT, L"KlotterInk", L"Klotter bläck", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, hi, nullptr);
-    input = CreateWindowExW(ex | WS_EX_LAYERED, L"KlotterInput", L"Klotter rityta", WS_POPUP, 0, 0, 0, 0, ink, nullptr, hi, nullptr); SetLayeredWindowAttributes(input, 0, 1, LWA_ALPHA);
+    ink = CreateWindowExW(ex | WS_EX_LAYERED | WS_EX_TRANSPARENT, L"KlotterInk", L"Klotter ink", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, hi, nullptr);
+    input = CreateWindowExW(ex | WS_EX_LAYERED, L"KlotterInput", L"Klotter canvas", WS_POPUP, 0, 0, 0, 0, ink, nullptr, hi, nullptr); SetLayeredWindowAttributes(input, 0, 1, LWA_ALPHA);
     bar = CreateWindowExW(ex, L"KlotterBar", L"Klotter", WS_POPUP, barX, barY, 10, 10, input, nullptr, hi, nullptr);
-    halo = CreateWindowExW(ex | WS_EX_LAYERED | WS_EX_TRANSPARENT, L"KlotterInk", L"Klotter markering", WS_POPUP, 0, 0, 0, 0, ink, nullptr, hi, nullptr);
+    halo = CreateWindowExW(ex | WS_EX_LAYERED | WS_EX_TRANSPARENT, L"KlotterInk", L"Klotter halo", WS_POPUP, 0, 0, 0, 0, ink, nullptr, hi, nullptr);
     tips = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TRANSPARENT, TOOLTIPS_CLASSW, nullptr, WS_POPUP | TTS_ALWAYSTIP | TTS_NOPREFIX, 0, 0, 0, 0, bar, nullptr, hi, nullptr);
     if (!ink || !input || !bar || !halo) return 1;
     DWM_WINDOW_CORNER_PREFERENCE round = DWMWCP_ROUND; DwmSetWindowAttribute(bar, DWMWA_WINDOW_CORNER_PREFERENCE, &round, sizeof round);
@@ -864,7 +867,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR args, int) {
     screenChanged(); applyHotkeys(); ShowWindow(bar, SW_SHOWNOACTIVATE); if (haloOn) setHalo(true);
     int bad = 0; for (bool f : hotFail) bad += f;
     if (bad) {
-        tray.uFlags |= NIF_INFO; swprintf(tray.szInfo, 256, L"%d kortkommandon används redan av ett annat program (Epic Pen?). Stäng det och starta om Klotter, eller byt dem i menyn.", bad); wcscpy(tray.szInfoTitle, L"Klotter");
+        tray.uFlags |= NIF_INFO; swprintf(tray.szInfo, 256, tr(L"%d hotkeys are already used by another program (Epic Pen?). Close it and restart Klotter, or change them in the menu.", L"%d kortkommandon används redan av ett annat program (Epic Pen?). Stäng det och starta om Klotter, eller byt dem i menyn."), bad); wcscpy(tray.szInfoTitle, L"Klotter");
         Shell_NotifyIconW(NIM_MODIFY, &tray); tray.uFlags &= ~NIF_INFO;
     }
     for (MSG msg;;) {

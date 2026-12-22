@@ -20,14 +20,25 @@ OutputBaseFilename=Klotter-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+ShowLanguageDialog=yes
+LanguageDetectionMethod=none
 [Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "sv"; MessagesFile: "compiler:Languages\Swedish.isl"
+[CustomMessages]
+en.Tip=Draw on your screen
+sv.Tip=Rita på skärmen
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 [Files]
 Source: "klotter.exe"; DestDir: "{app}"; Flags: ignoreversion
+; UTF-16 med BOM, annars tappar ini-API:t åäö i sökvägar.
+Source: "standard.ini"; DestDir: "{app}"; DestName: "klotter.ini"; Flags: onlyifdoesntexist
+[INI]
+Filename: "{app}\klotter.ini"; Section: "klotter"; Key: "svenska"; String: "0"; Flags: createkeyifdoesntexist; Languages: en
+Filename: "{app}\klotter.ini"; Section: "klotter"; Key: "svenska"; String: "1"; Flags: createkeyifdoesntexist; Languages: sv
 [Icons]
-Name: "{autoprograms}\Klotter"; Filename: "{app}\klotter.exe"; Comment: "Rita på skärmen"
+Name: "{autoprograms}\Klotter"; Filename: "{app}\klotter.exe"; Comment: "{cm:Tip}"
 Name: "{autodesktop}\Klotter"; Filename: "{app}\klotter.exe"; Tasks: desktopicon
 [Registry]
 ; Appens egen autostart ska bort vid avinstallation.
